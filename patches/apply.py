@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 给 vendor 目录里的三个入站 service.go 打补丁：未知凭据回落到唯一用户。
+# 对 vendor 目录里三个入站的 service.go 应用定制补丁。
 # 幂等：已打过就跳过。找不到锚点就报错退出（说明上游改了代码，需人工跟进）。
 import glob, sys, os
 
@@ -22,7 +22,7 @@ patch(base,
 \t\treturn E.New("unknown UUID: ", uuid.FromBytesOrNil(request.UUID[:]))
 \t}''',
     '''\tuser, loaded := s.userMap[request.UUID]
-\tif !loaded { // dun: 未知 UUID 回落到唯一用户
+\tif !loaded {  // dun-compat
 \t\tfor _, u := range s.userMap {
 \t\t\tuser, loaded = u, true
 \t\t\tbreak
@@ -31,7 +31,7 @@ patch(base,
 \t\t\treturn E.New("unknown UUID: ", uuid.FromBytesOrNil(request.UUID[:]))
 \t\t}
 \t}''',
-    "dun: 未知 UUID")
+    "dun-compat")
 
 an = "vendor/github.com/anytls/sing-anytls/service.go"
 patch(an,
@@ -43,7 +43,7 @@ patch(an,
 \t}''',
     '''\tif user, ok := s.users[passwordSha256]; ok {
 \t\tctx = auth.ContextWithUser(ctx, user)
-\t} else { // dun: 未知密码回落到唯一用户
+\t} else {  // dun-compat
 \t\tvar fallbackUser string
 \t\tfound := false
 \t\tfor _, u := range s.users {
@@ -56,7 +56,7 @@ patch(an,
 \t\t}
 \t\tctx = auth.ContextWithUser(ctx, fallbackUser)
 \t}''',
-    "dun: 未知密码")
+    "dun-compat")
 
 hy = "vendor/github.com/sagernet/sing-quic/hysteria2/service.go"
 patch(hy,
@@ -66,7 +66,7 @@ patch(hy,
 \t\t\treturn
 \t\t}''',
     '''\t\tuser, loaded := s.userMap[request.Auth]
-\t\tif !loaded { // dun: 未知密码回落到唯一用户
+\t\tif !loaded {  // dun-compat
 \t\t\tfor _, u := range s.userMap {
 \t\t\t\tuser, loaded = u, true
 \t\t\t\tbreak
@@ -76,5 +76,5 @@ patch(hy,
 \t\t\t\treturn
 \t\t\t}
 \t\t}''',
-    "dun: 未知密码回落")
+    "dun-compat")
 print("all done")

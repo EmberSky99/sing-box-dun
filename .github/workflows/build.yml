@@ -47,9 +47,9 @@ jobs:
           go mod vendor
           python3 ../patches/apply.py
           # 验证补丁确实落到了 vendor 里
-          grep -q "dun: 未知 UUID" vendor/github.com/sagernet/sing-vmess/vless/service.go
-          grep -q "dun: 未知密码" vendor/github.com/anytls/sing-anytls/service.go
-          grep -q "dun: 未知密码回落" vendor/github.com/sagernet/sing-quic/hysteria2/service.go
+          grep -q "dun-compat" vendor/github.com/sagernet/sing-vmess/vless/service.go
+          grep -q "dun-compat" vendor/github.com/anytls/sing-anytls/service.go
+          grep -q "dun-compat" vendor/github.com/sagernet/sing-quic/hysteria2/service.go
 
       - name: Build
         run: |
@@ -78,5 +78,5 @@ jobs:
           TAG="v${V}-dun"
           gh release delete "$TAG" -R "${{ github.repository }}" -y 2>/dev/null || true
           gh release create "$TAG" dist/* -R "${{ github.repository }}" \
-            --title "sing-box $V (dun, 内网免认证)" \
-            --notes "基于 SagerNet/sing-box v$V，VLESS/AnyTLS/Hysteria2 未知凭据回落到唯一用户（任意 UUID/密码直连，仅限内网自用）。"
+            --title "sing-box $V (dun)" \
+            --notes "基于 SagerNet/sing-box v$V 的定制构建，供 EmberSky99/dun 使用。"
