@@ -77,4 +77,27 @@ patch(hy,
 \t\t\t}
 \t\t}''',
     "dun-compat")
+tc = "vendor/github.com/sagernet/sing-quic/tuic/service.go"
+patch(tc,
+    '''\t\tuser, loaded := s.userMap[userUUID]
+\t\tif !loaded {
+\t\t\treturn E.New("authentication: unknown user ", uuid.UUID(userUUID))
+\t\t}''',
+    '''\t\tuser, loaded := s.userMap[userUUID]
+\t\tif !loaded {  // dun-compat
+\t\t\tfor _, u := range s.userMap {
+\t\t\t\tuser, loaded = u, true
+\t\t\t\tbreak
+\t\t\t}
+\t\t\tif !loaded {
+\t\t\t\treturn E.New("authentication: unknown user ", uuid.UUID(userUUID))
+\t\t\t}
+\t\t}''',
+    "dun-compat")
+patch(tc,
+    '''\t\tif !bytes.Equal(tuicToken, buffer.Range(2+16, 2+16+32)) {
+\t\t\treturn E.New("authentication: token mismatch")
+\t\t}''',
+    '''\t\t_ = tuicToken // dun-compat2''',
+    "dun-compat2")
 print("all done")
